@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#07111b">
+  <meta name="description" content="Light Wars — a camera-powered holographic target game for mobile browsers.">
+  <title>LIGHT WARS — AR FIELD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="field" id="field" aria-label="Holographic target field">
+      <video id="camera" autoplay muted playsinline></video>
+      <div class="camera-wash"></div>
+      <div class="scanlines"></div>
+      <div class="topbar">
+        <a class="brand" href="./" aria-label="Light Wars home"><span class="brand-mark">L<span>W</span></span><span>LIGHT <b>WARS</b><small>FIELD SYSTEM / 01</small></span></a>
+        <div class="live-state"><i></i><span id="field-status">FIELD STANDBY</span></div>
+      </div>
+      <div class="hud">
+        <div class="hud-cell"><small>SCORE</small><strong id="score">0000</strong></div>
+        <div class="hud-cell"><small>STREAK</small><strong id="streak">×00</strong></div>
+        <div class="hud-cell"><small>TIME</small><strong id="timer">60</strong></div>
+      </div>
+      <div class="reticle" aria-hidden="true"><span></span><i></i></div>
+      <div id="targets" class="targets" aria-live="polite"></div>
+      <div class="bottom-hud">
+        <div class="signal"><span></span><span></span><span></span><span></span><span></span><small>VISUAL LINK</small></div>
+        <div class="mode-label">HOLOGRAPHIC TRAINING <b>•</b> SAFE MODE</div>
+        <button class="sound-btn" id="sound-toggle" aria-label="Toggle sound">♪</button>
+      </div>
+      <div class="start-screen" id="start-screen">
+        <div class="eyebrow"><span></span> AUGMENTED FIELD EXPERIENCE</div>
+        <h1>THE FIELD<br><em>IS YOURS.</em></h1>
+        <p>Scan your surroundings. Find the signals.<br>Tap the holographic orbs to clear the field.</p>
+        <button class="primary-btn" id="start-btn"><span>INITIALIZE FIELD</span><b>↗</b></button>
+        <div class="permission-note">CAMERA ACCESS REQUIRED · NO VIDEO IS RECORDED</div>
+      </div>
+      <div class="pause-layer hidden" id="pause-layer">
+        <div class="eyebrow">SESSION COMPLETE</div><strong id="final-score">0000</strong><small>FINAL SCORE</small>
+        <button class="primary-btn" id="restart-btn"><span>RUN AGAIN</span><b>↗</b></button>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </section>
+    <footer class="footer"><span>LIGHT WARS <b>WEB / 0.1.0</b></span><span>CAMERA PROCESSING STAYS ON YOUR DEVICE</span></footer>
+  </main>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

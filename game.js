@@ -1,0 +1,15 @@
+const $ = (id) => document.getElementById(id);
+const camera = $('camera'), start = $('start-screen'), pause = $('pause-layer'), targets = $('targets');
+let score=0, streak=0, seconds=60, active=false, stream=null, spawnTimer=null, clockTimer=null, sound=true;
+const setStatus = (value) => $('field-status').textContent=value;
+function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1500)}
+function updateHud(){$('score').textContent=String(score).padStart(4,'0');$('streak').textContent='×'+String(streak).padStart(2,'0');$('timer').textContent=String(seconds).padStart(2,'0')}
+function spawnOrb(){if(!active||targets.children.length>=4)return;const orb=document.createElement('button');orb.className='orb';orb.type='button';orb.setAttribute('aria-label','Collect energy signal');const x=12+Math.random()*76,y=24+Math.random()*57;orb.style.left=x+'%';orb.style.top=y+'%';orb.style.animationDelay=(-Math.random()*2)+'s';orb.addEventListener('click',()=>collect(orb));targets.append(orb);setTimeout(()=>{if(orb.isConnected){orb.remove();streak=0;updateHud()}},5200)}
+function collect(orb){if(!active)return;orb.classList.add('hit');streak++;score+=100+Math.min(streak,10)*10;updateHud();if(sound&&navigator.vibrate)navigator.vibrate(18);setTimeout(()=>orb.remove(),220);toast(streak>1?'SIGNAL CHAIN ×'+streak:'SIGNAL ACQUIRED')}
+async function begin(){try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera API unavailable. Use a modern browser over HTTPS.');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});camera.srcObject=stream;camera.style.display='block';await camera.play();}catch(error){console.warn(error);toast(error.name==='NotAllowedError'?'CAMERA PERMISSION DENIED':'CAMERA UNAVAILABLE — SIMULATION MODE');}
+ score=0;streak=0;seconds=60;active=true;updateHud();start.classList.add('hidden');pause.classList.add('hidden');setStatus(stream?'CAMERA LINK ACTIVE':'SIMULATION ACTIVE');spawnOrb();spawnTimer=setInterval(spawnOrb,1150);clockTimer=setInterval(()=>{seconds--;updateHud();if(seconds<=0)finish()},1000)}
+function finish(){active=false;clearInterval(spawnTimer);clearInterval(clockTimer);targets.replaceChildren();$('final-score').textContent=String(score).padStart(4,'0');pause.classList.remove('hidden');setStatus('SESSION COMPLETE');}
+$('start-btn').addEventListener('click',begin);$('restart-btn').addEventListener('click',begin);$('sound-toggle').addEventListener('click',()=>{sound=!sound;$('sound-toggle').style.opacity=sound?'1':'.45';toast(sound?'FEEDBACK ON':'FEEDBACK MUTED')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active){active=false;clearInterval(spawnTimer);clearInterval(clockTimer);toast('SESSION PAUSED — RETURN TO RESTART')}});
+window.addEventListener('pagehide',()=>stream?.getTracks().forEach(track=>track.stop()));
+updateHud();
